@@ -4,9 +4,7 @@
 
 ## Streamlit 배포 주소
 
-배포 후 게임 링크를 추가할 예정입니다.
-
-<!-- 배포 후 위 문장을 [울타리치기 플레이하기](https://YOUR-APP.streamlit.app)로 바꾸세요. -->
+[울타리 치기 플레이하기] https://fencepuzzzle-thebraingame-2026.streamlit.app/
 
 ## 실행 방법
 
