@@ -447,7 +447,7 @@ def render_board(puzzle, solution):
 
 def main():
     st.set_page_config(page_title="울타리치기", layout="wide")
-    st.html(BOARD_STYLE + '<footer class="game-credit">게임 by 데블스 플랜3</footer>')
+    st.html(BOARD_STYLE + '<footer class="game-credit">[게임 출처 : 데블스 플랜3]</footer>')
 
     if "puzzle_index" not in st.session_state:
         if st.session_state.get("started"):
