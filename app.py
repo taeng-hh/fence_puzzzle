@@ -21,6 +21,18 @@ BOARD_STYLE = """
 .stApp :is(h1, h2, h3) {
     color: #163859;
 }
+.game-credit {
+    position: fixed;
+    right: max(0.75rem, env(safe-area-inset-right));
+    bottom: max(0.5rem, env(safe-area-inset-bottom));
+    padding: 0.15rem 0.35rem;
+    border-radius: 4px;
+    background-color: #f5f9ff;
+    color: #405c7b;
+    font-size: 0.75rem;
+    pointer-events: none;
+    z-index: 2;
+}
 .st-key-start_screen,
 .st-key-size_picker {
     min-height: calc(100svh - 8rem);
@@ -435,7 +447,7 @@ def render_board(puzzle, solution):
 
 def main():
     st.set_page_config(page_title="울타리치기", layout="wide")
-    st.html(BOARD_STYLE)
+    st.html(BOARD_STYLE + '<footer class="game-credit">게임 by 데블스 플랜3</footer>')
 
     if "puzzle_index" not in st.session_state:
         if st.session_state.get("started"):
