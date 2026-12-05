@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # 울타리치기
 
 숫자 단서를 보고 칸의 변에 울타리를 놓아 하나의 닫힌 고리를 만드는 웹 퍼즐입니다. Streamlit으로 구현했으며, 3×3부터 7×7까지 다섯 가지 크기를 플레이할 수 있습니다.
@@ -43,3 +44,4 @@ python -m streamlit run app.py
 | [game.py](game.py) | 제출한 답을 채점하고 정답 경로를 찾습니다. |
 | [levels.py](levels.py) | 크기별 퍼즐과 숫자 단서를 저장합니다. |
 | [requirements.txt](requirements.txt) | 앱 실행에 필요한 패키지 버전을 지정합니다. |
+
