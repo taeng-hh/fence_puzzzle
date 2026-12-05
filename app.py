@@ -209,6 +209,63 @@ BOARD_STYLE = """
     background-position: center;
     background-repeat: no-repeat;
 }
+.rules-examples {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+.rules-example {
+    margin: 0;
+    max-width: 100%;
+}
+.rules-example-grid {
+    display: grid;
+    width: max-content;
+    margin-inline: auto;
+    padding: 0.75rem;
+    border: 1px solid #aac4e1;
+    border-radius: 8px;
+    background: #edf5ff;
+    color: #163859;
+    align-items: center;
+    justify-items: center;
+}
+.rules-example-grid span {
+    line-height: 1;
+    font-size: 1.75rem;
+}
+.rules-example-grid .point {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #163859;
+}
+.rules-example-grid .missing.point {
+    background: #a32b23;
+}
+.rules-example-grid .horizontal {
+    width: 100%;
+    border-top: 2px dashed #7796ba;
+}
+.rules-example-grid .vertical {
+    height: 100%;
+    border-left: 2px dashed #7796ba;
+}
+.rules-example-grid .horizontal.placed {
+    border-top: 5px solid #245d9c;
+}
+.rules-example-grid .vertical.placed {
+    border-left: 5px solid #245d9c;
+}
+.rules-example-grid .missing {
+    border-color: #a32b23;
+}
+.rules-example figcaption {
+    margin-top: 0.5rem;
+    color: #163859;
+}
 .rules-navigation {
     display: flex;
     justify-content: center;
@@ -276,38 +333,116 @@ def toggle_edge(edge):
 
 def enter_level(level):
     change_level(level)
+    open_rules()
+
+
+def open_rules():
     st.session_state.show_rules = True
+
+
+def render_rule_example(caption, *rows):
+    # Even positions are grid points or edges. Dots mark unused edges.
+    columns = (len(rows[0]) - 1) // 2
+    height = (len(rows) - 1) // 2
+    cells = []
+    for row_index, row in enumerate(rows):
+        for col_index, symbol in enumerate(row):
+            if row_index % 2 and col_index % 2:
+                cells.append(f"<span>{symbol.strip()}</span>")
+                continue
+            if row_index % 2:
+                kind = "vertical"
+            elif col_index % 2:
+                kind = "horizontal"
+            else:
+                kind = "point"
+            state = {"-": " placed", "|": " placed", "!": " missing", "x": " missing"}
+            cells.append(f'<span class="{kind}{state.get(symbol, "")}"></span>')
+
+    return (
+        f'<figure class="rules-example"><div class="rules-example-grid" aria-hidden="true" '
+        f'style="grid-template-columns: repeat({columns}, 8px clamp(2rem, 10vw, 3.5rem)) 8px; '
+        f'grid-template-rows: repeat({height}, 8px clamp(2rem, 10vw, 3.5rem)) 8px">'
+        f'{"".join(cells)}</div><figcaption>{caption}</figcaption></figure>'
+    )
 
 
 @st.dialog("울타리 치기 게임 규칙")
 def render_rules():
+    examples = {
+        "counts": (
+            render_rule_example("2인 칸에 위쪽 울타리 1개", "+-+", ".2.", "+.+"),
+            render_rule_example("2인 칸에 위·왼쪽·오른쪽 울타리 3개", "+-+", "|2|", "+.+"),
+        ),
+        "gap": (
+            render_rule_example("빨간 점선으로 표시한 아래쪽 변이 비어 있어요", "+-+", "| |", "x!x"),
+        ),
+        "junctions": (
+            render_rule_example("빨간 점에 선 3개가 모인 T자", "+.+.+", ". . .", "+-x-+", ". | .", "+.+.+"),
+            render_rule_example("빨간 점에 선 4개가 모인 십자", "+.+.+", ". | .", "+-x-+", ". | .", "+.+.+"),
+        ),
+        "loops": (
+            render_rule_example("서로 떨어진 닫힌 고리 2개", "+-+.+-+", "| |.| |", "+-+.+-+"),
+            render_rule_example("닫힌 고리 1개와 오른쪽에 떨어진 선", "+-+.+-+", "| |. . ", "+-+.+.+"),
+        ),
+    }
+    failure_slides = """
+        <section class="rules-slide">
+            <h3>실패 예시 · 숫자 불일치</h3>
+            <p>2가 적힌 칸에는 울타리가 정확히 2개 필요해요. 1개만 놓거나 3개를 놓으면 실패예요.</p>
+            <div class="rules-examples">{counts}</div>
+        </section>
+        <section class="rules-slide">
+            <h3>실패 예시 · 끊어진 울타리</h3>
+            <p>고리의 아래쪽 변이 비면 양 끝이 이어지지 않아요.</p>
+            <div class="rules-examples">{gap}</div>
+        </section>
+        <section class="rules-slide">
+            <h3>실패 예시 · 갈라짐과 교차</h3>
+            <p>울타리가 지나는 점에는 선이 정확히 2개 이어져야 해요. 3개가 모인 T자와
+               4개가 모인 십자는 모두 실패예요.</p>
+            <div class="rules-examples">{junctions}</div>
+        </section>
+        <section class="rules-slide">
+            <h3>실패 예시 · 떨어진 고리와 남는 선</h3>
+            <p>닫힌 고리가 두 개로 나뉘거나, 고리와 이어지지 않은 선이 남으면 실패예요.</p>
+            <div class="rules-examples">{loops}</div>
+        </section>
+    """.format(**{name: "".join(figures) for name, figures in examples.items()})
+
     st.html(
         """
         <div id="fence-rules-slides" class="rules-slides" tabindex="0"
-             role="region" aria-label="울타리 치기 규칙 3장">
+             role="region" aria-label="울타리 치기 규칙 7장">
+            <section class="rules-slide">
+                <h3>게임 목표</h3>
+                <div class="rules-picture closed-loop" role="img"
+                     aria-label="네 칸의 바깥쪽을 한 바퀴 둘러싼 닫힌 울타리"></div>
+                <p>모든 숫자 단서를 만족하면서, 놓은 울타리 전체를 하나의 닫힌 고리로 이으면 성공이에요.</p>
+                <p>울타리의 어느 점에서 출발해도 선을 따라 한 바퀴 돌아 출발점으로 돌아와야 해요.
+                   다 만들고 <strong>채점</strong>을 누르세요.</p>
+            </section>
             <section class="rules-slide">
                 <h3>선을 놓고 지우기</h3>
                 <div class="rules-picture" role="img"
                      aria-label="한 칸의 위쪽 변에만 선이 놓인 그림"></div>
-                <p>칸의 변을 누르면 선이 생겨요. 같은 변을 다시 누르면 지워져요.</p>
+                <p>두 점 사이의 가로 또는 세로 변을 누르면 울타리가 생겨요.
+                   같은 변을 다시 누르면 지워져요. 게임판 바깥 테두리에도 놓을 수 있어요.</p>
             </section>
             <section class="rules-slide">
                 <h3>숫자만큼 선 놓기</h3>
                 <div class="rules-picture two-edges" role="img"
                      aria-label="숫자 2가 적힌 칸의 위쪽과 오른쪽에 선이 놓인 그림">2</div>
-                <p>숫자 2가 적힌 칸에는 네 변 중 두 변에 선을 놓아요.
-                   빈칸에는 선 개수 제한이 없어요.</p>
+                <p>숫자는 그 칸의 위·아래·왼쪽·오른쪽에 놓인 울타리의 정확한 개수예요.
+                   0은 0개, 1은 1개, 2는 2개, 3은 3개예요.</p>
+                <p>두 칸이 공유하는 변에 울타리를 놓으면 양쪽 칸에서 각각 1개로 세어요.
+                   빈칸의 울타리 개수는 자유예요.</p>
             </section>
-            <section class="rules-slide">
-                <h3>하나의 닫힌 고리 만들기</h3>
-                <div class="rules-picture closed-loop" role="img"
-                     aria-label="네 칸의 바깥쪽을 한 바퀴 둘러싼 닫힌 울타리"></div>
-                <p>모든 선을 하나의 닫힌 고리로 이어요. 선이 갈라지거나 교차하면 안 돼요.</p>
-            </section>
+            <!-- failure-slides -->
         </div>
         <div id="fence-rules-navigation" class="rules-navigation">
             <button type="button" aria-label="이전 장" disabled>←</button>
-            <span aria-live="polite">1 / 3</span>
+            <span aria-live="polite">1 / 7</span>
             <button type="button" aria-label="다음 장">→</button>
         </div>
         <script>
@@ -332,7 +467,7 @@ def render_rules():
                 });
             })();
         </script>
-        """,
+        """.replace("<!-- failure-slides -->", failure_slides),
         unsafe_allow_javascript=True,
     )
     if st.button("확인", type="primary"):
@@ -464,6 +599,7 @@ def main():
     solution = st.session_state.get("solution")
 
     st.button("크기 선택으로 돌아가기", on_click=show_size_picker)
+    st.button("게임 규칙", on_click=open_rules)
     st.subheader(f"{level + 1}단계 · {title}")
 
     if st.session_state.pop("show_rules", False):
